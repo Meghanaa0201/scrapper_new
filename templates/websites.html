@@ -16,6 +16,7 @@
                 <th>Interval</th>
                 <th>Crawl Settings</th>
                 <th>Status</th>
+                <th>Pages</th>
                 <th>Last Scraped</th>
                 <th>Actions</th>
             </tr>
@@ -43,6 +44,7 @@
                     <span class="badge badge-danger">Paused</span>
                     {% endif %}
                 </td>
+                <td style="text-align: center;">{{ domain.get('total_pages', 0) }}</td>
                 <td>
                     {% if domain.last_scraped_at %}
                     {{ domain.last_scraped_at[:19] }}

@@ -10,14 +10,35 @@ import threading
 # Global lock for file operations
 file_lock = threading.Lock()
 
+# Global cache for JSON data
+_json_cache = {}
+
 def load_json(filepath: str) -> Dict:
-    """Load JSON file, return empty structure if not exists"""
+    """Load JSON file with caching to improve performance"""
+    global _json_cache
+    
     with file_lock:
         if not os.path.exists(filepath):
             return {}
+            
         try:
+            # Get file modification time
+            mtime = os.path.getmtime(filepath)
+            
+            # Check if we have a valid cached version
+            if filepath in _json_cache:
+                cached_data, cached_mtime = _json_cache[filepath]
+                if mtime == cached_mtime:
+                    return cached_data
+            
+            # If not cached or changed, load from disk
             with open(filepath, 'r', encoding='utf-8') as f:
-                return json.load(f)
+                data = json.load(f)
+                
+            # Update cache
+            _json_cache[filepath] = (data, mtime)
+            return data
+            
         except Exception as e:
             print(f"Error loading {filepath}: {e}")
             return {}
@@ -80,9 +101,22 @@ def add_domain(url: str, interval_minutes: int = 60, email: str = None) -> Dict:
     return domain
 
 def get_all_domains() -> List[Dict]:
-    """Get all domains"""
+    """Get all domains with page counts"""
     data = load_json(config.DOMAINS_FILE)
-    return data.get('domains', [])
+    domains = data.get('domains', [])
+    
+    # Enrich with page counts
+    pages_data = load_json(config.PAGES_FILE)
+    pages = pages_data.get('pages', [])
+    
+    # Create mapping of domain_id to count
+    from collections import Counter
+    counts = Counter(p['domain_id'] for p in pages)
+    
+    for domain in domains:
+        domain['total_pages'] = counts.get(domain['id'], 0)
+        
+    return domains
 
 def get_domain(domain_id: str) -> Optional[Dict]:
     """Get domain by ID"""
@@ -278,11 +312,43 @@ def get_analytics_data() -> Dict:
     pages_data = load_json(config.PAGES_FILE)
     changes_data = load_json(config.CHANGES_FILE)
     
-    total_runs = len(runs_data.get('runs', []))
-    completed_runs = len([r for r in runs_data.get('runs', []) if r['status'] == 'completed'])
-    total_pages = len(pages_data.get('pages', []))
-    total_changes = len(changes_data.get('changes', []))
+    runs = runs_data.get('runs', [])
+    pages = pages_data.get('pages', [])
+    changes = changes_data.get('changes', [])
     
+    total_runs = len(runs)
+    completed_runs = len([r for r in runs if r['status'] == 'completed'])
+    total_pages = len(pages)
+    total_changes = len(changes)
+    
+    # Chart data: Changes by type
+    change_types = {}
+    for c in changes:
+        ctype = c.get('change_type', 'unknown')
+        change_types[ctype] = change_types.get(ctype, 0) + 1
+        
+    # Chart data: Changes over last 7 days
+    from collections import Counter
+    from datetime import datetime, timedelta
+    
+    last_7_days = []
+    for i in range(7):
+        date = (datetime.now() - timedelta(days=i)).strftime('%Y-%m-%d')
+        last_7_days.append(date)
+    
+    changes_by_day = Counter()
+    for c in changes:
+        date = c.get('detected_at', '')[:10]
+        if date in last_7_days:
+            changes_by_day[date] += 1
+            
+    daily_stats = []
+    for date in reversed(last_7_days):
+        daily_stats.append({
+            'date': date,
+            'count': changes_by_day[date]
+        })
+
     return {
         'total_domains': len(domains),
         'active_domains': len([d for d in domains if d.get('is_active', True)]),
@@ -290,7 +356,9 @@ def get_analytics_data() -> Dict:
         'completed_runs': completed_runs,
         'total_pages': total_pages,
         'total_changes': total_changes,
-        'recent_changes': get_recent_changes(10)
+        'recent_changes': get_recent_changes(10),
+        'change_types': change_types,
+        'daily_stats': daily_stats
     }
 
 # Domain-specific queries

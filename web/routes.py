@@ -218,11 +218,18 @@ def changes():
     domains_data = storage.load_json(config.DOMAINS_FILE)
     
     for change in recent_changes:
+        # Initialize default values
+        change['page_url'] = 'N/A'
+        change['page_title'] = 'Unknown Page'
+        change['domain_url'] = 'N/A'
+        
         # Find page
+        page_found = False
         for page in pages_data.get('pages', []):
             if page['id'] == change['page_id']:
                 change['page_url'] = page['url']
                 change['page_title'] = page['title']
+                page_found = True
                 
                 # Find domain
                 for domain in domains_data.get('domains', []):
@@ -230,6 +237,12 @@ def changes():
                         change['domain_url'] = domain['url']
                         break
                 break
+        
+        if not page_found:
+            # Try to find domain from page_id if we have any mapping 
+            # (though normally page_id is unique)
+            # For now, we've set defaults above
+            pass
     
     return render_template('changes.html', changes=recent_changes)
 

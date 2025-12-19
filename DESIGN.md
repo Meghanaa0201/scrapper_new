@@ -1,6 +1,4 @@
-# Design Document: Daily Website Scraper with Diff Alerts
-
-## 1. Problem Statement
+# Design Document: Daily Website Scraper with Diff Alerts## 1. Problem Statement
 
 **Objective**: Build a system that monitors websites for changes by performing full-domain crawls, detecting content modifications, and sending automated alerts.
 
@@ -401,13 +399,6 @@ def classify_links(html, base_url):
 ```bash
 python app.py  # Runs on localhost:5000
 ```
-
-**Production** (recommendations):
-- Use Gunicorn/uWSGI
-- Nginx reverse proxy
-- Systemd for process management
-- Environment variables for secrets
-- Log rotation
 
 ## 11. Monitoring & Logging
 

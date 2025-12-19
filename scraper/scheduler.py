@@ -121,7 +121,7 @@ def init_scheduler():
     """Initialize scheduler"""
     if not scheduler.running:
         scheduler.start()
-        print("✅ Scheduler started")
+        # print("✅ Scheduler started")
         
         # Schedule daily digest at 9 AM
         from scraper import digest
@@ -131,7 +131,7 @@ def init_scheduler():
             id='daily_digest',
             name='Daily Digest Email'
         )
-        print("✅ Daily digest scheduled for 9:00 AM")
+        # print("✅ Daily digest scheduled for 9:00 AM")
 
 def schedule_domain(domain_id, interval_minutes):
     """Schedule periodic scraping for a domain"""
@@ -152,7 +152,7 @@ def schedule_domain(domain_id, interval_minutes):
     )
     
     active_jobs[job_id] = job
-    print(f"✅ Scheduled domain {domain_id} to scrape every {interval_minutes} minutes")
+    # print(f"✅ Scheduled domain {domain_id} to scrape every {interval_minutes} minutes")
     
     return job
 
@@ -163,7 +163,7 @@ def unschedule_domain(domain_id):
     if job_id in active_jobs:
         scheduler.remove_job(job_id)
         del active_jobs[job_id]
-        print(f"✅ Unscheduled domain {domain_id}")
+        # print(f"✅ Unscheduled domain {domain_id}")
 
 def trigger_immediate_scrape(domain_id):
     """Trigger immediate scrape for a domain"""

@@ -16,19 +16,19 @@ for directory in [config.DATA_DIR, getattr(config, 'SNAPSHOT_DIR', getattr(confi
 # Register blueprints
 app.register_blueprint(routes_bp)
 
-# Initialize scheduler
-if config.SCHEDULER_ENABLED:
-    scheduler.init_scheduler()
-    
-    # Re-schedule existing active domains on startup
-    from scraper import storage
-    domains = storage.get_all_domains()
-    for domain in domains:
-        if domain.get('is_active', True):
-            scheduler.schedule_domain(domain['id'], domain['interval_minutes'])
-            print(f"Re-scheduled domain: {domain['url']}")
-
 if __name__ == '__main__':
+    # Initialize scheduler
+    if config.SCHEDULER_ENABLED:
+        scheduler.init_scheduler()
+        
+        # Re-schedule existing active domains on startup
+        from scraper import storage
+        domains = storage.get_all_domains()
+        for domain in domains:
+            if domain.get('is_active', True):
+                scheduler.schedule_domain(domain['id'], domain['interval_minutes'])
+                # print(f"Re-scheduled domain: {domain['url']}")
+
     print("\n" + "="*60)
     print("Website Scraper Dashboard Starting...")
     print("="*60)

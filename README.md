@@ -309,7 +309,7 @@ A 5-10 minute demo video is included showing:
 
 ## Design Document
 
-See [DESIGN.md](DESIGN.md) for detailed architecture and design decisions.
+See [DESIGN.md](DESIGN.md) for detailed architecture and design decisions, or the [One-Page Design Summary](ONE_PAGE_DESIGN.md) for a quick overview.
 
 ## Troubleshooting
 
@@ -340,7 +340,6 @@ MIT License - Free to use for educational purposes.
 
 - Email: meghanaa1315@gmail.com
 - GitHub: [@Meghanaa0201](https://github.com/Meghanaa0201)
-
 
 **Note**: This project demonstrates full-stack development skills including:
 - Web scraping and crawling

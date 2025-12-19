@@ -15,10 +15,12 @@ class TestJSONStorage:
     def test_load_json_valid(self):
         """Should load valid JSON"""
         mock_data = '{"key": "value"}'
+        storage._json_cache = {} # Clear cache
         with patch('builtins.open', mock_open(read_data=mock_data)):
             with patch('os.path.exists', return_value=True):
-                result = storage.load_json("test.json")
-                assert result == {"key": "value"}
+                with patch('os.path.getmtime', return_value=12345):
+                    result = storage.load_json("test.json")
+                    assert result == {"key": "value"}
     
     def test_load_json_missing_file(self):
         """Should return empty dict for missing file"""

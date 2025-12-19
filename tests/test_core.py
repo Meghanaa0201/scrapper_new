@@ -104,29 +104,29 @@ class TestURLNormalization:
 class TestRobotsTxt:
     """Test robots.txt compliance"""
     
-    @patch('urllib.robotparser.RobotFileParser')
+    @patch('scraper.core.RobotFileParser')
     def test_robots_txt_allowed(self, mock_parser):
         """Should allow when robots.txt permits"""
         mock_instance = Mock()
         mock_instance.can_fetch.return_value = True
         mock_parser.return_value = mock_instance
         
+        # Reset cache to force new parser creation
+        from scraper import core
+        core.robot_parsers = {}
+        
         result = core.allowed_by_robots("https://example.com/page")
         assert result is True
     
-    @patch('urllib.robotparser.RobotFileParser')
-    def test_robots_txt_disallowed(self, mock_parser):
+    @patch('scraper.core.get_robot_parser_for_domain')
+    def test_robots_txt_disallowed(self, mock_get_parser):
         """Should block when robots.txt forbids"""
         mock_instance = Mock()
         mock_instance.can_fetch.return_value = False
-        mock_parser.return_value = mock_instance
+        mock_get_parser.return_value = mock_instance
         
-        with patch('scraper.core.get_robot_parser_for_domain', return_value=mock_instance):
-             # Mocking the helper because allowed_by_robots calls it
-             # Alternatively patch 'scraper.core.RobotFileParser' directly if used inside
-             # core.py uses 'get_robot_parser_for_domain'
-             result = core.allowed_by_robots("https://example.com/admin")
-             assert result is False
+        result = core.allowed_by_robots("https://example.com/admin")
+        assert result is False
 
 
 class TestHTMLParsing:
